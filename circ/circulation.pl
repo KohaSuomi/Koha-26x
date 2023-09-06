@@ -300,6 +300,7 @@ if ($patron) {
             $template->param( "returnbeforeexpiry" => 1 );
         }
     }
+
     $template->param(
         overduecount => $overdues->count,
         issuecount   => $issues->count,
@@ -695,7 +696,16 @@ if ($patron) {
     }
 
     my $patron_charge_limits = $patron->is_patron_inside_charge_limits();
-    if ( $patron_charge_limits->{noissuescharge}->{charge} > 0 ) {
+
+    my $account = $patron->account;
+    my $account_lines = $account->outstanding_debits;
+    my $total = $account_lines->total_outstanding;
+
+    $template->param(
+    total => $total,
+    );
+
+    if( $total > 0 ) {
         my $noissuescharge =
             $patron_charge_limits->{noissuescharge}->{limit} || 5;    # FIXME If noissuescharge == 0 then 5, why??
         $noissues ||= ( not C4::Context->preference("AllowFineOverride")
@@ -726,10 +736,23 @@ if ($patron) {
 
     my $no_issues_charge_guarantees = $patron_charge_limits->{NoIssuesChargeGuarantees}->{limit};
     if ( defined $no_issues_charge_guarantees ) {
-        if ( $patron_charge_limits->{NoIssuesChargeGuarantees}->{overlimit} ) {
+        my $guarantees_non_issues_charges = 0;
+        my $guarantees_total_charges = 0;
+        my $guarantees = $patron->guarantee_relationships->guarantees;
+        while ( my $g = $guarantees->next ) {
+
+            my $account = $g->account;
+            my $account_lines = $account->outstanding_debits;
+            my $total = $account_lines->total_outstanding;
+
+            $guarantees_non_issues_charges += $g->account->non_issues_charges;
+            $guarantees_total_charges += $total;
+        }
+        if ( $guarantees_non_issues_charges > $no_issues_charge_guarantees ) {
             $template->param(
-                charges_guarantees       => 1,
-                chargesamount_guarantees => $patron_charge_limits->{NoIssuesChargeGuarantees}->{charge},
+                charges_guarantees    => 1,
+                chargesamount_guarantees => $guarantees_non_issues_charges,
+                chargesamount_guarantees_total => $guarantees_total_charges,
             );
             $noissues = 1 unless C4::Context->preference("allowfineoverride");
         }

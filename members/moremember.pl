@@ -124,10 +124,11 @@ if (    C4::Context->preference('ChildNeedsGuarantor')
 
 my $relatives_issues_count = Koha::Checkouts->count( { borrowernumber => \@relatives } );
 
-if (@guarantees) {
-    my $total_amount =
-        $patron->relationships_debt( { include_guarantors => 0, only_this_guarantor => 1, include_this_patron => 1 } );
+if ( @guarantees ) {
+    my $total_amount = $patron->relationships_debt({ include_guarantors => 0, only_this_guarantor => 1, include_this_patron => 1 });
+    my $total_amount_incl_non_blocking = $patron->relationships_debt_total({ include_guarantors => 0, only_this_guarantor => 1, include_this_patron => 1 });
     $template->param( guarantees_fines => $total_amount );
+    $template->param( guarantees_fines_total_incl_non_blocking => $total_amount_incl_non_blocking );
 }
 
 # Calculate and display patron's age
@@ -279,10 +280,12 @@ $template->param(
 # Check the debt of this patrons guarantors *and* the guarantees of those guarantors
 my $no_issues_charge_guarantors = $patron_charge_limits->{NoIssuesChargeGuarantorsWithGuarantees}->{limit};
 if ($no_issues_charge_guarantors) {
+    my $guarantors_total_charges = $patron->relationships_debt_total({ include_guarantors => 1, only_this_guarantor => 0, include_this_patron => 1 });
     if ( $patron_charge_limits->{NoIssuesChargeGuarantorsWithGuarantees}->{overlimit} ) {
         $template->param(
             noissues                      => 1,
             charges_guarantors_guarantees => $patron_charge_limits->{NoIssuesChargeGuarantorsWithGuarantees}->{charge}
+            charges_guarantors_guarantees_incl_non_blocking => $guarantors_total_charges
         );
     }
 }

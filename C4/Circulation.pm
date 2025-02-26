@@ -4771,6 +4771,8 @@ sub ProcessOfflineIssue {
     my $operation = shift;
 
     my $patron = Koha::Patrons->find_by_identifier( $operation->{cardnumber} );
+    
+    my $no_block_prevreserve_status = $operation->{no_block_prevreserve_status};
 
     if ($patron) {
         my $item = Koha::Items->find( { barcode => $operation->{barcode} } );
@@ -4792,7 +4794,7 @@ sub ProcessOfflineIssue {
             $patron,
             $operation->{barcode},
             $operation->{due_date},
-            undef,
+            $no_block_prevreserve_status,
             $operation->{timestamp},
             undef,
         );

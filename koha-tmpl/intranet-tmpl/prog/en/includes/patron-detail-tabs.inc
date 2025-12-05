@@ -25,7 +25,7 @@
             [% WRAPPER tab_item tabname= "guarantees_finesandcharges" %]
                 <span>Guarantees' charges</span>
                 [% IF ( guarantees_fines ) %]
-                    <span class="badge text-bg-info">[% guarantees_fines_total_incl_non_blocking | $Price %]</span>
+                    <span class="badge text-bg-info">[% guarantees_fines_total_incl_non_blocking | $Price with_symbol => 1 %]</span>
                 [% END %]
             [% END %]
         [% END %]

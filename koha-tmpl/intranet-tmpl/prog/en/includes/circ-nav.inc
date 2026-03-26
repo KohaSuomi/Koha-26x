@@ -53,7 +53,7 @@
             [% END %]
         </li>
         <li>
-            <a href="/cgi-bin/koha/circ/pendingreserves.pl">Holds to pull</a>
+            <a href="/cgi-bin/koha/circ/kohasuomi-pendingreserves.pl">Holds to pull</a>
         </li>
         <li>
             <a href="/cgi-bin/koha/circ/waitingreserves.pl">Holds awaiting pickup</a>

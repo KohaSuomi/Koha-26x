@@ -357,7 +357,7 @@ foreach my $bibnum (@biblionumbers) {
 
             my @itemcallnumbers = sort { $a cmp $b } uniq map { $_->itemcallnumber // () } @$items_for_enum;
             my @locations = sort { $a cmp $b } uniq map { $_->location // () } @$items_for_enum;
-            my @sublocations = sort { $a cmp $b } uniq map { $_->sub_location // () } @$items_for_enum;
+            my @sublocations = sort { $a cmp $b } uniq map { $_->sublocation // () } @$items_for_enum;
             my @ccodes = sort { $a cmp $b } uniq map { $_->ccode // () } @$items_for_enum;
             my @copynumbers = sort { $a cmp $b } uniq map { $_->copynumber // () } @$items_for_enum;
             my @itemnotes = sort { $a cmp $b } uniq map { $_->itemnotes // () } @$items_for_enum;

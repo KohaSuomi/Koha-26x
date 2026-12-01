@@ -808,13 +808,22 @@
                     var searchfield = $.trim(patron_search_filter.val());
                     patron_search_filter.val(searchfield);
                     if ( searchfield != '' ) {
+                        parent_block.find(".searchheader").show();
+                        // Disable the search button until results are returned and displayed
+                        patron_search_form.find(".search_patron_filter_btn").prop({disabled: true});
                         filter();
                     } else {
-                        patron_search_filter.focus().after('<span style="padding:5px;" id="empty-search-error" class="error">' + msg + '</span>');
+                        patron_search_filter
+                            .tooltip({
+                                trigger: "manual",
+                                placement: "bottom",
+                                title: __("Please fill out this field."),
+                            })
+                            .tooltip("show");
+                        $(document).on("click", function () {
+                            patron_search_filter.tooltip("hide");
+                        });
                     }
-                    parent_block.find(".searchheader").show();
-                    // Disable the search button until results are returned and displayed
-                    patron_search_form.find(".search_patron_filter_btn").prop({disabled: true});
                 });
 
 

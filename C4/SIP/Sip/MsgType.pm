@@ -17,7 +17,7 @@ use C4::SIP::Sip::Checksum  qw(verify_cksum);
 use Data::Dumper;
 use CGI qw ( -utf8 );
 use C4::Context;
-use C4::Auth  qw(&check_api_auth);
+use C4::Auth  qw(&check_api_auth &checkpw_internal);
 use C4::Items qw(ModDateLastSeen);
 
 use Koha::Patrons;
@@ -939,7 +939,7 @@ sub login_core {
 
     # Clear any session state up front, including anything left over from a previous connection
     # on this preforked worker, so no login_core exit path can leave the caller acting as an
-    # authenticated terminal. Only a successful api_auth below re-establishes the session.
+    # authenticated terminal. Only a successful checkpw_internal below re-establishes the session.
     delete $server->{$_} foreach qw( account ils institution policy sip_username sip_password );
 
     # Check if this userid is authorized for SIP access
@@ -951,12 +951,11 @@ sub login_core {
     # Authenticate before storing the account on the session
     my $inst = $server->{config}->{accounts}->{$uid}->{institution};
 
-    # Authenticate using Koha's internal authentication (checks hashed password in borrowers table)
-    my $auth_status = api_auth( $uid, $pwd, $inst );
-    if ( !$auth_status or $auth_status !~ /^ok$/i ) {
+    # Avoid logging SIP terminal authentication in action_logs.
+    my ( $auth_ok, $cardnumber, $userid, $patron ) = checkpw_internal( $uid, $pwd );
+    if ( !$auth_ok ) {
         siplog(
-            "LOG_WARNING", "Authentication failed for SIP terminal '%s' of '%s': %s",
-            $uid,          $inst, ( $auth_status || 'unknown' )
+            "LOG_WARNING", "Authentication failed for SIP terminal '%s' of '%s'", $uid, $inst
         );
         return 0;
     }
@@ -1936,4 +1935,3 @@ sub check_ss_block {
 
 1;
 __END__
-

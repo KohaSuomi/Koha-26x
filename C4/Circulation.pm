@@ -5263,8 +5263,10 @@ sub _validate_floatrules {
     my $current_branch = $params->{ branch };
     my $item_homebranch = $item->homebranch;
 
-    my $yaml = C4::Context->preference('FloatRules');
-    my $rules = eval { YAML::XS::Load(Encode::encode_utf8($yaml)); };
+    my $rules = C4::Context->yaml_preference('FloatRules');
+    if( !$rules || ref $rules ne "HASH" ){
+        return "nofloatrule";
+    }
 
     my $evalCondition = '';
     foreach my $branches (sort(keys %{$rules})) {

@@ -12,7 +12,7 @@ use C4::Auth qw( get_session checkauth get_template_and_user );
 use Koha::Database;
 
 use Test::NoWarnings;
-use Test::More tests => 28;
+use Test::More tests => 29;
 use Test::Warn;
 use URI::Escape;
 use List::Util qw( shuffle );
@@ -521,4 +521,36 @@ subtest 'LoadSearchHistoryToTheFirstLoggedUser working' => sub {
 
     $result2 = $schema->resultset('SearchHistory')->search()->count;
     is( $result2, $result + 1, 'new search added to borrower' );
+};
+
+subtest 'add() must not store login credentials' => sub {
+    plan tests => 3;
+
+    my $builder = t::lib::TestBuilder->new;
+    my $patron  = $builder->build_object( { class => 'Koha::Patrons' } );
+
+    my $query_cgi =
+          'login_op=cud-login&koha_login_context=intranet&csrf_token=a_token'
+        . '&login_userid=my_user&login_password=my%26secret&otp_token=123456'
+        . '&ticket=ST-12345&logout.x=1'
+        . '&branch=CPL&idx=kw&q=perl&op=and';
+
+    C4::Search::History::add(
+        {
+            userid     => $patron->borrowernumber,
+            sessionid  => 'SESSIONID',
+            query_desc => 'kw,wrdl: perl',
+            query_cgi  => $query_cgi,
+            total      => 1,
+            type       => 'biblio',
+        }
+    );
+
+    my $stored = C4::Search::History::get( { userid => $patron->borrowernumber } );
+    is( scalar @$stored, 1, 'Search has been saved' );
+    is(
+        $stored->[0]->{query_cgi}, 'branch=CPL&idx=kw&q=perl&op=and',
+        'Login parameters have been removed from query_cgi'
+    );
+    unlike( $stored->[0]->{query_cgi}, qr{my_user|secret|a_token|ST-12345}, 'Credentials are not stored' );
 };

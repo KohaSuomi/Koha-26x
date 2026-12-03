@@ -282,19 +282,38 @@
             });
 
             let filters_options = {
-                [4]:  (table_dt) => get_options(table_dt.column(4)),  // on_shelf (holdingbranches)
-                [5]:  (table_dt) => get_options(table_dt.column(5)),  // hold_at
-                [10]: (table_dt) => get_options(table_dt.column(10)), // itemtypes
-                [11]: (table_dt) => get_options(table_dt.column(11)), // materials
-                [12]: (table_dt) => get_options(table_dt.column(12)), // locations
-                [13]: (table_dt) => get_options(table_dt.column(13)), // sublocations
-                [14]: (table_dt) => get_options(table_dt.column(14)), // collections
+                on_shelf: (table_dt) => get_options(table_dt.column(4)),
+                hold_at: (table_dt) => get_options(table_dt.column(5)),
+                itemtypes: (table_dt) => get_options(table_dt.column(10)),
+                materials: (table_dt) => get_options(table_dt.column(11)),
+                locations: (table_dt) => get_options(table_dt.column(12)),
+                sublocations: (table_dt) => get_options(table_dt.column(13)),
+                collections: (table_dt) => get_options(table_dt.column(14)),
             };
 
             var table_settings = [% TablesSettings.GetTableSettings('circ', 'holds', 'kohasuomi-holds-to-pull', 'json') | $raw %];
             var holdst = $("#holdst").kohaTable(
                 {
                     pagingType: "full_numbers",
+                    columns: [
+                        { name: "pull_count" },
+                        { name: "available" },
+                        { name: "holds" },
+                        { name: "next_patron" },
+                        { name: "on_shelf", dataFilter: "on_shelf" },
+                        { name: "hold_at", dataFilter: "hold_at" },
+                        { name: "call_numbers" },
+                        { name: "title" },
+                        { name: "copies" },
+                        { name: "issues" },
+                        { name: "itemtypes", dataFilter: "itemtypes" },
+                        { name: "materials", dataFilter: "materials" },
+                        { name: "locations", dataFilter: "locations" },
+                        { name: "sublocations", dataFilter: "sublocations" },
+                        { name: "collections", dataFilter: "collections" },
+                        { name: "item_notes" },
+                        { name: "next_hold" },
+                    ],
                 },
                 table_settings,
                 true,

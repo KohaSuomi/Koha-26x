@@ -14,7 +14,7 @@ sub add {
     my $userid     = $params->{userid};
     my $sessionid  = $params->{sessionid};
     my $query_desc = $params->{query_desc};
-    my $query_cgi  = $params->{query_cgi};
+    my $query_cgi  = _sanitize_query_cgi( $params->{query_cgi} );
     my $total      = $params->{total} // 0;
     my $type       = $params->{type} || 'biblio';
     my $time       = $params->{time};
@@ -36,11 +36,29 @@ sub add {
     );
 }
 
+# Parameters that can be part of the request when the search is submitted
+# along with the login form (session expired), and that must never be stored.
+my @params_to_strip = qw(
+    login_userid login_password login_op koha_login_context
+    csrf_token otp_token auth_forwarded_hash ticket logout.x
+);
+
+sub _sanitize_query_cgi {
+    my ($query_cgi) = @_;
+    return $query_cgi unless defined $query_cgi && length $query_cgi;
+
+    my %strip = map { $_ => 1 } @params_to_strip;
+    return join '&', grep {
+        my ($name) = split /=/, $_, 2;
+        !$strip{ uri_unescape( $name // q{} ) }
+    } split /&/, $query_cgi;
+}
+
 sub add_to_session {
     my ($params)   = @_;
     my $cgi        = $params->{cgi};
-    my $query_desc = $params->{query_desc} || "unknown";
-    my $query_cgi  = $params->{query_cgi}  || "unknown";
+    my $query_desc = $params->{query_desc}                       || "unknown";
+    my $query_cgi  = _sanitize_query_cgi( $params->{query_cgi} ) || "unknown";
     my $total      = $params->{total};
     my $type       = $params->{type} || 'biblio';
 

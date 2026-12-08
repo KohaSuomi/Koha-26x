@@ -131,6 +131,15 @@ properties:
   login_id:
     description: Staff userid for SIP2 authentication
     type: string
+  no_block_prevreserve_status:
+    description: What to do with an existing waiting reserve on a no-block SIP checkout
+    type:
+    - string
+    - 'null'
+    enum:
+    - revert
+    - cancel
+    - null
   lost_block_checkout:
     description: lost status for missing
     type:

@@ -52,6 +52,7 @@ function get_account() {
         lost_block_checkout: null,
         lost_block_checkout_value: null,
         lost_status_for_missing: null,
+        no_block_prevreserve_status: "revert",
         overdues_block_checkout: false,
         patron_attributes: [
             {
@@ -325,6 +326,7 @@ describe("Accounts", () => {
         // Form has been correctly filled in
         cy.wait("@get-patron");
         cy.get("#patron_selection_login_id").contains(get_patron().surname);
+        cy.get("#no_block_prevreserve_status").should("have.value", "revert");
         cy.get("#register_id").should("not.exist");
 
         // cy.get("#checkin_yes").should("be.checked");
@@ -351,9 +353,13 @@ describe("Accounts", () => {
         );
 
         // Submit the form, success!
-        cy.intercept("PUT", "/api/v1/sip2/accounts/*", {
-            statusCode: 200,
-            body: account,
+        cy.get("#no_block_prevreserve_status").select("cancel");
+        cy.intercept("PUT", "/api/v1/sip2/accounts/*", req => {
+            expect(req.body.no_block_prevreserve_status).to.equal("cancel");
+            req.reply({
+                statusCode: 200,
+                body: { ...account, no_block_prevreserve_status: "cancel" },
+            });
         });
         cy.get("#accounts_add").contains("Save").click();
         cy.get("main div[class='alert alert-info']").contains(

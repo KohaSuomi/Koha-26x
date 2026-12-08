@@ -427,6 +427,29 @@ export default {
                 ),
             },
             {
+                name: "no_block_prevreserve_status",
+                type: "select",
+                label: __("No-block existing reserve handling"),
+                options: [
+                    {
+                        value: "revert",
+                        description: __("Revert waiting reserve to priority 1"),
+                    },
+                    {
+                        value: "cancel",
+                        description: __("Cancel waiting reserve"),
+                    },
+                ],
+                defaultValue: null,
+                requiredKey: "value",
+                selectLabel: "description",
+                hideIn: ["List"],
+                group: "details",
+                toolTip: __(
+                    "For no-block SIP checkouts, choose how to handle an existing waiting reserve on the item. Leave unset to keep the reserve unchanged."
+                ),
+            },
+            {
                 name: "register_id",
                 type: "relationshipSelect",
                 label: __("Cash register"),

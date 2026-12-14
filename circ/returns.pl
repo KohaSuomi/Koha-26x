@@ -809,7 +809,7 @@ for my $checkin (@checkins) {
 
     my $hold = Koha::Holds->search({ itemnumber => $item->itemnumber })->next;
     if ( $hold ) {
-        $checkin->{hold_pickup_shelf_name} = $hold->hold_pickup_shelf ? $hold->hold_pickup_shelf->shelf_name : '';
+        $checkin->{hold_pickup_shelf_name} = ( $hold->found && $hold->found eq 'W' && $hold->hold_pickup_shelf ) ? $hold->hold_pickup_shelf->shelf_name : '';
     }
 
     $checkin->{item} = $item;

@@ -18,6 +18,7 @@
                 [%~ IF ( mtt == 'email' ) %]<span>Email</span>[% END ~%]
                 [%~ IF ( mtt == 'phone' ) %]<span>Phone</span>[% END ~%]
                 [%~ IF ( mtt == 'sms' ) %]<span>SMS</span>[% END ~%]
+                [%~ IF ( mtt == 'suomifi' ) %]<span>Suomi.fi</span>[% END ~%]
                 [%~ UNLESS loop.last %],[% ELSE %].[% END ~%]
             [% END %]
         </li>

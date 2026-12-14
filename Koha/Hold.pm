@@ -370,6 +370,7 @@ sub set_transfer {
 
     $self->priority(0);
     $self->found('T');
+    $self->hold_pickup_shelf_id(undef);
     $self->store();
 
     Koha::Plugins->call(
@@ -540,6 +541,7 @@ sub set_processing {
 
     $self->priority(0);
     $self->found('P');
+    $self->hold_pickup_shelf_id(undef);
     $self->store();
 
     Koha::Plugins->call(
@@ -1193,11 +1195,12 @@ sub revert_found {
             ## Fix up the currently found reserve
             $self->set(
                 {
-                    priority       => 1,
-                    found          => undef,
-                    waitingdate    => undef,
-                    expirationdate => $self->patron_expiration_date,
-                    itemnumber     => $self->item_level_hold ? $self->itemnumber : undef,
+                    priority            => 1,
+                    found               => undef,
+                    waitingdate         => undef,
+                    expirationdate      => $self->patron_expiration_date,
+                    itemnumber          => $self->item_level_hold ? $self->itemnumber : undef,
+                    hold_pickup_shelf_id => undef,
                     ( $self->is_waiting ? ( desk_id => undef ) : () ),
                 }
             )->store( { hold_reverted => 1 } );

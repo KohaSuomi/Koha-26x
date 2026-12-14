@@ -67,9 +67,17 @@ export default {
                                     <button type="button" class="priority-arrow-last" data-id="${row.hold_pickup_shelf_id}" data-priority="${data}" title="${this.$__('Set last priority')}" style="border:none;background:none;padding:0 2px;font-size:16px;">&#8659;</button>
                                     <button type="button" class="priority-arrow-down" data-id="${row.hold_pickup_shelf_id}" data-priority="${data}" title="${this.$__('Decrease priority')}" style="border:none;background:none;padding:0 2px;font-size:16px;">&#8595;</button>
                                     <select class="priority-select" data-id="${row.hold_pickup_shelf_id}" style="min-width:50px;padding:2px;">
-                                        ${Array.from({length: this.hold_pickup_shelves_count}, (_, i) => i + 1).map(p => 
-                                            `<option value="${p}" ${p === data ? 'selected' : ''}>${p}</option>`
-                                        ).join('')}
+                                        ${(() => {
+                                            const currentPriority = Number(data);
+                                            const priorities = Array.from({length: this.hold_pickup_shelves_count}, (_, i) => i + 1);
+                                            if (!isNaN(currentPriority) && !priorities.includes(currentPriority)) {
+                                                priorities.push(currentPriority);
+                                            }
+                                            priorities.sort((a, b) => a - b);
+                                            return priorities.map(p =>
+                                                `<option value="${p}" ${p === currentPriority ? 'selected' : ''}>${p}</option>`
+                                            ).join('');
+                                        })()}
                                     </select>
                                     <button type="button" class="priority-arrow-up" data-id="${row.hold_pickup_shelf_id}" data-priority="${data}" title="${this.$__('Increase priority')}" style="border:none;background:none;padding:0 2px;font-size:16px;">&#8593;</button>
                                     <button type="button" class="priority-arrow-first" data-id="${row.hold_pickup_shelf_id}" data-priority="${data}" title="${this.$__('Set first priority')}" style="border:none;background:none;padding:0 2px;font-size:16px;">&#8657;</button>

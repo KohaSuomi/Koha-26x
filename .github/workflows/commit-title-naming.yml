@@ -1,0 +1,50 @@
+name: Commit title naming convention check
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  check-commit-titles:
+    if: github.event.after != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate commit titles
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            OTHER_REFS=$(git for-each-ref --format='%(refname)' refs/heads/ refs/remotes/ | grep -v "refs/heads/$REF" | grep -v "refs/remotes/origin/$REF" || true)
+            if [ -n "$OTHER_REFS" ]; then
+              COMMITS=$(git log --format='%H%x09%s' "$AFTER" --not $OTHER_REFS)
+            else
+              COMMITS=$(git log --format='%H%x09%s' "$AFTER")
+            fi
+          else
+            COMMITS=$(git log --format='%H%x09%s' "$BEFORE..$AFTER")
+          fi
+
+          re='^(Bug [0-9]+: .+|[A-Z][A-Z0-9]*-[0-9]+: .+|DO NOT PUSH! Schema changes)$'
+          fail=0
+          while IFS=$'\t' read -r sha title; do
+            [ -z "$sha" ] && continue
+            if [[ "$title" =~ $re ]]; then
+              echo "Commit title OK: $title"
+            else
+              echo "::error::Commit $sha title does not follow the naming convention: $title"
+              fail=1
+            fi
+          done <<< "$COMMITS"
+
+          if [ "$fail" -ne 0 ]; then
+            echo "See: https://github.com/KohaSuomi/Koha/wiki/Kehittäjien-ohjeet#muutostiedostojen-otsikointi"
+            exit 1
+          fi

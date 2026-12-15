@@ -1061,5 +1061,6 @@
             });
         </script>
     [% END %]
+    [% Asset.js("js/pages/shelves.js") | $raw %]
 [% END %]
 [% INCLUDE 'intranet-bottom.inc' %]

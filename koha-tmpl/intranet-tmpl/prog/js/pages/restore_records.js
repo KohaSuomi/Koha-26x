@@ -102,15 +102,42 @@ $(document).ready(function () {
                 },
             },
             {
-                data: "component_part",
-                defaultContent: "",
+                data: "component_part_host",
+                defaultContent: null,
                 searchable: true,
-                orderable: true,
+                orderable: false,
                 render: function (data, type, row) {
-                    if (type === "display") {
-                        return data ? $("<div/>").text(data).html() : "";
+                    if (!data) {
+                        return type === "display" || type === "filter" ? "" : null;
                     }
-                    return data || "";
+                    if (type === "display") {
+                        var parts = [];
+                        if (data.title || data.heading) {
+                            parts.push(
+                                $("<div/>")
+                                    .text(data.title || data.heading)
+                                    .html()
+                            );
+                        } else {
+                            parts.push(__("(No title)"));
+                        }
+                        if (data.control_number) {
+                            parts.push(
+                                '<span class="text-muted">(' +
+                                    $("<div/>")
+                                        .text(data.control_number)
+                                        .html() +
+                                    ")</span>"
+                            );
+                        }
+                        return parts.join(" ");
+                    }
+                    if (type === "filter") {
+                        return [data.title, data.heading, data.control_number]
+                            .filter(Boolean)
+                            .join(" ");
+                    }
+                    return data.title || "";
                 },
             },
             {

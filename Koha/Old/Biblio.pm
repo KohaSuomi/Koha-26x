@@ -30,6 +30,8 @@ use Koha::Old::Biblioitems;
 use Koha::Old::Items;
 use Koha::SearchEngine::Indexer;
 
+use Try::Tiny qw( catch try );
+
 =head1 NAME
 
 Koha::Old::Biblio - Koha Old::Biblio Object class
@@ -109,6 +111,37 @@ sub items {
     return Koha::Old::Items->search( { biblionumber => $self->biblionumber } );
 }
 
+=head3 component_part_host
+
+my $host = $deleted_biblio->component_part_host();
+
+Returns a hashref describing the host (mother) record this deleted
+record is a component part of, or undef if this record is not a
+component part.
+
+A component part record points to its host record with the MARC21
+773 field: subfield w contains the control number (field 001) of the
+host record, subfield t the host title and subfield a the main entry
+heading of the host.
+
+=cut
+
+sub component_part_host {
+    my ($self) = @_;
+
+    my $record = try { $self->record } catch { undef };
+    return undef unless $record;
+
+    my ($field_773) = $record->field('773');
+    return undef unless $field_773;
+
+    return {
+        control_number => scalar $field_773->subfield('w'),
+        title          => scalar $field_773->subfield('t'),
+        heading        => scalar $field_773->subfield('a'),
+    };
+}
+
 =head3 to_api
 
     my $json = $deleted_biblio->to_api;
@@ -129,7 +162,13 @@ sub to_api {
 
     my $biblioitem = $self->biblioitem->to_api($args);
 
-    return { %$response, %$biblioitem };
+    my $merged = { %$response, %$biblioitem };
+
+    my $component_part_host = $self->component_part_host;
+    $merged->{component_part_host} = $component_part_host
+        if defined $component_part_host;
+
+    return $merged;
 }
 
 =head3 to_api_mapping

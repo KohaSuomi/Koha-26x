@@ -72,7 +72,7 @@ $(document).ready(function () {
             url: buildApiUrl("/api/v1/deleted/biblios", "me.timestamp"),
         },
         embed: "items",
-        order: [[3, "desc"]],
+        order: [[4, "desc"]],
         columns: [
             {
                 data: "biblio_id",
@@ -92,6 +92,18 @@ $(document).ready(function () {
             },
             {
                 data: "author",
+                searchable: true,
+                orderable: true,
+                render: function (data, type, row) {
+                    if (type === "display") {
+                        return data ? $("<div/>").text(data).html() : "";
+                    }
+                    return data || "";
+                },
+            },
+            {
+                data: "component_part",
+                defaultContent: "",
                 searchable: true,
                 orderable: true,
                 render: function (data, type, row) {

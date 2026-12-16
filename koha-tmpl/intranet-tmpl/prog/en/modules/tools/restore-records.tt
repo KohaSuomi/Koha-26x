@@ -46,6 +46,7 @@
                                 <th>Biblio ID</th>
                                 <th>Title</th>
                                 <th>Author</th>
+                                <th>Deleted component parts</th>
                                 <th>Deleted on</th>
                                 <th class="NoSort">Actions</th>
                             </tr>

@@ -1139,6 +1139,10 @@ $(document).ready(function () {
 
                 if (refresh_table) {
                     RefreshIssuesTable();
+
+                    // Remove check from checkboxes after renewing items
+                    $("#override_limit").prop('checked', false);
+                    $("#override_debt").prop('checked', false);
                 }
                 $("#RenewChecked, #CheckinChecked").prop("disabled", true);
             });

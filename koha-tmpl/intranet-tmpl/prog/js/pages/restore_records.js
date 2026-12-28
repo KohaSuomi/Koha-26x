@@ -104,7 +104,7 @@ $(document).ready(function () {
             {
                 data: "component_part_host",
                 defaultContent: null,
-                searchable: true,
+                searchable: false,
                 orderable: false,
                 render: function (data, type, row) {
                     if (!data) {
